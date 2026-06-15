@@ -1,0 +1,62 @@
+services:
+  # MySQL Database Service (kept identical to existing stack)
+  mysql:
+    image: mysql:8.0
+    container_name: gg-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: admin
+      MYSQL_DATABASE: mysql10
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./docker/mysql/my.cnf:/etc/mysql/conf.d/my.cnf:ro
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - gg_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-padmin"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Oracle GoldenGate Big Data compatible service
+  goldengate:
+    image: ${ORACLE_GOLDENGATE_BD_IMAGE:?Set ORACLE_GOLDENGATE_BD_IMAGE to your GoldenGate for Big Data image}
+    container_name: gg-goldengate
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      OGG_ADMIN: ${OGG_ADMIN:-oggadmin}
+      OGG_ADMIN_PWD: ${OGG_ADMIN_PWD:-OggAdmin_1}
+      OGG_DEPLOYMENT: ${OGG_DEPLOYMENT:-Local}
+      OGG_DOMAIN: ${OGG_DOMAIN:-localhost}
+      OGG_SERVICEMANAGER_URI: ${OGG_SERVICEMANAGER_URI:-https://127.0.0.1:9011}
+    volumes:
+      # Keep deployment data paths identical so existing data/config are reused
+      - ./docker/goldengate/u02:/u02
+      - ./docker/goldengate/u01/oggf/certificate:/u01/oggf/certificate
+      - ./docker/goldengate/u01/oggf/certificate:/etc/nginx/cert
+      - ./docker/goldengate/u03:/u03
+
+      # Adapter artifacts and configs
+      - ./build/libs/gg-adapter-1.0.0-all.jar:/u02/adapter/gg-adapter-1.0.0-all.jar:ro
+      - ./docker/goldengate/gg-adapter.docker.properties:/u02/adapter/gg-adapter.properties:ro
+      - ./docker/goldengate/dirprm/extract-bigdata.template.prm:/u02/adapter/extract-bigdata.template.prm:ro
+      - ./docker/goldengate/dirprm/replicat-java-delivery.template.prm:/u02/adapter/replicat-java-delivery.template.prm:ro
+      - ./docker/goldengate/dirprm/java-bigdata.properties:/u02/adapter/java-bigdata.properties:ro
+
+      # Existing local output/trail paths
+      - ./output:/u02/adapter/output
+      - ./docker/shared-trail:/u02/shared
+    ports:
+      - "8080:8080"
+      - "8443:8443"
+    networks:
+      - gg_network
+
+networks:
+  gg_network:
+    driver: bridge

@@ -1,0 +1,3 @@
+CONNECT http://localhost:9011 DEPLOYMENT Local USERID oggadmin PASSWORD OggAdmin_1
+ADD CHECKPOINTTABLE ggadmin.checkpoints
+EXIT

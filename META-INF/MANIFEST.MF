@@ -1,0 +1,6 @@
+Manifest-Version: 1.0
+Specification-Title: GoldenGate MySQL Adapter
+Specification-Version: 1.0.0
+Implementation-Title: GoldenGate MySQL Adapter
+Implementation-Version: 1.0.0
+

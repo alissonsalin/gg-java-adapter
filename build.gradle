@@ -1,0 +1,72 @@
+plugins {
+    id 'java'
+    id 'com.github.johnrengelman.shadow' version '8.1.1'
+}
+
+group = 'com.gg.adapter'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+repositories {
+    mavenCentral()
+    // Note: GoldenGate SDK may need to be sourced from Oracle Maven repository
+    // Add credentials if necessary in your local Maven settings.xml
+}
+
+dependencies {
+    // GoldenGate APIs for adapter-side compile-time compatibility.
+    compileOnly files('lib/ogg/ggdbutil-23.26.1.0.1.002.jar')
+    compileOnly files('lib/ogg/ggjdbc-23.26.1.0.1.002.jar')
+    compileOnly files('lib/ogg/ggutil-23.26.1.0.1.002.jar')
+
+    // GoldenGate Java SDK (adjust version as needed for your GG installation)
+    // Note: This is available in Oracle Maven repository - add to repositories section if needed
+    // compileOnly 'com.goldengate:ggagent-api:21.4.0.0.0'
+
+    // MySQL JDBC Driver
+    implementation 'com.mysql:mysql-connector-j:8.0.33'
+
+    // Logging
+    implementation 'org.slf4j:slf4j-api:2.0.7'
+    implementation 'org.slf4j:slf4j-simple:2.0.7'
+
+    // JSON processing (for structured logging/configuration if needed)
+    implementation 'com.google.code.gson:gson:2.10.1'
+
+    // Testing
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.mockito:mockito-core:5.3.1'
+}
+
+tasks.named('test') {
+    useJUnit()
+}
+
+// Shadow plugin configuration for creating fat JAR
+shadowJar {
+    // Output name for the shaded JAR
+    archiveBaseName.set('gg-adapter')
+    archiveClassifier.set('all')
+    archiveVersion.set('1.0.0')
+
+    // Relocate MySQL driver to avoid classpath conflicts with GoldenGate
+    relocate 'com.mysql', 'com.gg.adapter.shaded.com.mysql'
+
+    // Manifest configuration
+    manifest {
+        attributes(
+            'Specification-Title': 'GoldenGate MySQL Adapter',
+            'Specification-Version': '1.0.0',
+            'Implementation-Title': 'GoldenGate MySQL Adapter',
+            'Implementation-Version': '1.0.0'
+        )
+    }
+}
+
+// Make shadowJar the default JAR output
+jar.enabled = false
+build.dependsOn shadowJar

@@ -1,0 +1,95 @@
+# GoldenGate MySQL-to-Oracle Adapter Configuration File
+# Place this file in the GoldenGate working directory as 'gg-adapter.properties'
+# or set system property: -Dgg.adapter.config=/path/to/gg-adapter.properties
+
+# ============================================================================
+# MySQL Source Connection Configuration
+# ============================================================================
+
+# MySQL host where the source database is running
+# Default: none (REQUIRED)
+mysql.host=localhost
+
+# MySQL port for connection
+# Default: 3306
+mysql.port=3306
+
+# MySQL database name (must match Extract TABLE definition)
+# Default: mysql10
+mysql.database=mysql10
+
+# MySQL user for Extract to connect
+# This user must have REPLICATION SLAVE and REPLICATION CLIENT privileges
+# Default: none (REQUIRED)
+mysql.user=root
+
+# MySQL password for the above user
+# Warning: Passwords are redacted in logs
+# Default: none (REQUIRED)
+mysql.password=admin
+
+# Additional JDBC connection parameters (URL-encoded)
+# Common options:
+#   useSSL=false           - Disable SSL (for development only)
+#   serverTimezone=UTC     - Set timezone explicitly
+#   allowPublicKeyRetrieval=true - Allow RSA public key retrieval
+# Default: useSSL=false&serverTimezone=UTC
+mysql.jdbcParams=useSSL=false&serverTimezone=UTC
+
+# ============================================================================
+# Output File Configuration
+# ============================================================================
+
+# Directory where SQL output files will be written
+# Can be absolute or relative path
+# Directory will be created if it does not exist
+# Example: /app/output, ./output, /var/log/gg-output
+# Default: none (REQUIRED)
+output.dir=./output
+
+# Maximum number of records (transformed operations) per output file
+# When this limit is reached, current file is closed and a new file is created
+# File naming: <tableName>_<yyyyMMdd_HHmmss>.sql
+# Example with 5000: each file will contain max 5000 SQL statements
+# Default: 10000
+rotation.maxRecords=10000
+
+# ============================================================================
+# Advanced Configuration (Optional)
+# ============================================================================
+
+# Future properties for extended functionality:
+# - compression.enabled=true     - Compress rotated files
+# - encryption.algorithm=AES256  - Encrypt output files
+# - retention.days=30            - Delete files older than N days
+
+# ============================================================================
+# Example Configurations
+# ============================================================================
+
+# Development Environment
+# mysql.host=localhost
+# mysql.port=3306
+# mysql.database=mysql10
+# mysql.user=root
+# mysql.password=admin
+# output.dir=./output
+# rotation.maxRecords=10000
+
+# Docker Environment
+# mysql.host=mysql           # Docker service name
+# mysql.port=3306            # Docker network port
+# mysql.database=mysql10
+# mysql.user=root
+# mysql.password=admin
+# output.dir=/app/output     # Volume mount in container
+# rotation.maxRecords=25000
+
+# Production Environment
+# mysql.host=db.prod.example.com
+# mysql.port=3306
+# mysql.database=prod_db
+# mysql.user=gg_replication_user
+# mysql.password=${GG_DB_PASSWORD}  # Use environment variable
+# output.dir=/var/log/gg-adapter/output
+# rotation.maxRecords=50000

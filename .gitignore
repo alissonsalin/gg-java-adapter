@@ -1,0 +1,40 @@
+# Gradle
+.gradle/
+build/
+out/
+*.jar
+*.war
+*.ear
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Project-specific
+output/
+*.log
+*.properties.local
+
+# Root-only SQL/JSON files
+/*.sql
+/*.json
+/*.ps1
+/docker/
+/lib/
+/.obey/
+/scripts/

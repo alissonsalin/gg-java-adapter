@@ -1,0 +1,7 @@
+EXTRACT EXTSRC
+
+TABLE mysql10.*;
+
+EXTTRAIL /u02/adapter/output/extract.trail
+
+REPORTCOUNT EVERY 100 RECORDS, RATE
